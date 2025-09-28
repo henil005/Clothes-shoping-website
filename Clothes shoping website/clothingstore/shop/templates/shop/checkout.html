@@ -1,0 +1,41 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Checkout</h2>
+    <form method="post" action="{% url 'place_order' %}">
+        {% csrf_token %}
+
+        <!-- Select Payment Method -->
+        <h5>Select Payment Method:</h5>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="cod" checked>
+            <label class="form-check-label">Cash on Delivery (COD)</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="gpay">
+            <label class="form-check-label">Google Pay (Scan QR Below)</label>
+        </div>
+
+        <!-- GPay QR code -->
+        <div id="gpay-qr" style="display: none;" class="mt-3">
+            <p>Scan this QR code to pay:</p>
+            <img src="{% static 'images/gpay_qr.png' %}" alt="Google Pay QR" width="200">
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Place Order</button>
+    </form>
+</div>
+
+<script>
+    const radios = document.getElementsByName("payment_method");
+    const qrDiv = document.getElementById("gpay-qr");
+
+    radios.forEach(radio => {
+        radio.addEventListener("change", () => {
+            qrDiv.style.display = radio.value === "gpay" ? "block" : "none";
+        });
+    });
+</script>
+{% endblock %}

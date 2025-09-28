@@ -1,0 +1,183 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section" style="height: 70vh; background-color: var(--light-blue); display: flex; align-items: center;">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold mb-4" style="color: var(--dark-blue);">Welcome to ClothingStore</h1>
+    <p class="lead mb-5" style="max-width: 700px; margin: 0 auto;">Discover the latest fashion trends at affordable prices</p>
+    {% comment %} <a href="/home" class="btn btn-primary btn-lg px-4 py-2">Shop Now</a> {% endcomment %}
+  </div>
+</div>
+
+<!-- Products Section -->
+ <div class="container my-5" id="products">
+  <h2 class="text-center mb-5" style="color: var(--dark-blue); position: relative;">
+    Our Collection
+    <span style="position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: var(--accent-color);"></span>
+  </h2>
+  
+  <!-- Search Form -->
+  <form method="get" class="row g-3 mb-5 justify-content-center">
+    {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}">
+    {% endif %}
+    <div class="col-md-6">
+      <div class="input-group">
+        <input type="text" name="q" class="form-control shadow-sm" placeholder="Search products..." value="{{ search_query }}">
+        <button type="submit" class="btn btn-primary" style="background-color: var(--dark-blue); border-color: var(--dark-blue);">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Products Grid -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for product in products %}
+    <div class="col">
+      <div class="card h-100">
+        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 250px; object-fit: cover;">
+        <div class="card-body">
+          <h5 class="card-title">{{ product.title }}</h5>
+          <p class="card-text">{{ product.description|truncatechars:80 }}</p>
+          <p class="price">₹{{ product.price }}</p>
+          <form method="post" action="{% url 'add_to_cart' product.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-add-to-cart">
+          <i class="fas fa-cart-plus me-1"></i> Add to Cart
+  </button>
+</form>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i class="fas fa-tshirt fa-3x mb-3" style="color: var(--accent-color);"></i>
+        <h3>No products found</h3>
+        <p>Try adjusting your search or filter criteria</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<style>
+  .icon-circle {
+    flex-shrink: 0;
+  }
+  
+  .contact-info h5 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  
+  .contact-info p {
+    font-size: 0.9rem;
+    color: #555;
+  }
+  
+  .card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+</style> 
+ {% if products.has_other_pages %}
+<nav aria-label="Page navigation" class="mt-5">
+  <ul class="pagination justify-content-center">
+    {% if products.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ products.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" aria-label="Previous">
+        <span aria-hidden="true">&laquo;</span>
+      </a>
+    </li>
+    {% else %}
+    <li class="page-item disabled">
+      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&laquo;</a>
+    </li>
+    {% endif %}
+    
+    {% for i in products.paginator.page_range %}
+    {% if products.number == i %}
+    <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+    {% else %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ i }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ i }}</a>
+    </li>
+    {% endif %}
+    {% endfor %}
+    
+    {% if products.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ products.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" aria-label="Next">
+        <span aria-hidden="true">&raquo;</span>
+      </a>
+    </li>
+    {% else %}
+    <li class="page-item disabled">
+      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&raquo;</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %} 
+
+<style>
+  .hero-section {
+    background: linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)), 
+                url('https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .btn-add-to-cart {
+    background-color: var(--dark-blue);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-add-to-cart:hover {
+    background-color: var(--medium-blue);
+    transform: translateY(-2px);
+  }
+  
+  .price {
+    color: var(--accent-color);
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin: 1rem 0;
+  }
+</style>
+
+<script>
+  // Save scroll position before form submission
+  document.querySelectorAll("form").forEach(function (form) {
+    form.addEventListener("submit", function () {
+      localStorage.setItem("scrollY", window.scrollY);
+    });
+  });
+
+  // Restore scroll position after page reload
+  window.addEventListener("load", function () {
+    const scrollY = localStorage.getItem("scrollY");
+    if (scrollY !== null) {
+      window.scrollTo(0, parseInt(scrollY));
+      localStorage.removeItem("scrollY");
+    }
+  });
+</script>
+
+
+{% endblock %}
